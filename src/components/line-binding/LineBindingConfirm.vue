@@ -120,9 +120,6 @@ export default {
       }
     },
 
-    queryProfiles() {
-      this.$router.push(`/profile/${this.lineUserId}`)
-    },
 
     ...mapActions('step', {
       handleNext: 'forwardStepAction',

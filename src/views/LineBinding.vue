@@ -14,7 +14,6 @@
       <LineBindingConfirm
           v-if="bindingStep === 2"
           :line-user-id="lineUserId"
-          @binding-completed="isBindingCompleted = true"
           @binding-result="setBindingResult"></LineBindingConfirm>
 
       <LineBindingSuccess v-if="bindingResult === 'success'"></LineBindingSuccess>
@@ -45,8 +44,6 @@ export default {
   data() {
     return {
       lineUserId: this.$route.params['specificLineUser'],
-      isBindingCompleted: false,
-      isBindingAgain: false,
       isAlreadyBinding: false,
       isInitial: false,
       bindingResult: ''
