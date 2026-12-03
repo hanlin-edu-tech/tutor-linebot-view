@@ -104,7 +104,6 @@ export default {
   data() {
     return {
       isCopyToClipboard: false,
-      imgHeight: 0,
       host: window.location.host
     };
   },
@@ -234,9 +233,6 @@ export default {
   background-color: #fff;
   border-radius: 50px;
   opacity: 0.8;
-}
-// 沒有navbar
-.notice-ui.noNavbar { 
 }
 
 span.notice {

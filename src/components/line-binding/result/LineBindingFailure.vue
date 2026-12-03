@@ -33,14 +33,9 @@
     methods: {
       reLineBinding () {
         this.resetStepAction()
-        this.$emit('binding-again')
       },
 
       ...mapActions('step', ['resetStepAction'])
     }
   }
 </script>
-
-<style lang="less">
-
-</style>

@@ -14,7 +14,6 @@
       <LineBindingConfirm
           v-if="bindingStep === 2"
           :line-user-id="lineUserId"
-          @binding-completed="isBindingCompleted = true"
           @binding-result="setBindingResult"></LineBindingConfirm>
 
       <LineBindingSuccess v-if="bindingResult === 'success'"></LineBindingSuccess>
@@ -28,7 +27,6 @@
 import ChooseRole from '@/components/line-binding/ChooseRole'
 import BindingProcedure from "@/components/line-binding/BindingProcedure"
 import LineBindingConfirm from "@/components/line-binding/LineBindingConfirm"
-import store from '@/store/store'
 import {mapActions, mapState} from 'vuex'
 import LineBindingSuccess from "@/components/line-binding/result/LineBindingSuccess"
 import LineBindingFailure from "@/components/line-binding/result/LineBindingFailure"
@@ -45,8 +43,6 @@ export default {
   data() {
     return {
       lineUserId: this.$route.params['specificLineUser'],
-      isBindingCompleted: false,
-      isBindingAgain: false,
       isAlreadyBinding: false,
       isInitial: false,
       bindingResult: ''
@@ -94,7 +90,6 @@ export default {
     },
 
     ...mapActions('step', {
-      resetStepAction: 'resetStepAction',
       handleNext: 'forwardStepAction'
     }),
 
@@ -117,9 +112,6 @@ export default {
   color: orange;
 }
 
-.mu-step-connector-line {
-}
-
 div[class~="connector-line"] + div > span[class="mu-step-connector-line"] {
   border-top-width: 3px;
   border-color: orange;
@@ -139,9 +131,6 @@ div[class~="connector-line"] + div > span[class="mu-step-connector-line"] {
   .mu-step-label{
     height: unset;
     padding: unset;
-  }
-  .mu-step-label.active{
-
   }
     .mu-step-label-icon-container{
       margin: 0;

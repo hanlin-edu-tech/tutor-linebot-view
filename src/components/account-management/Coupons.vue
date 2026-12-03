@@ -154,8 +154,6 @@ export default {
       coupons: [], // 所有coupon
       greatThanEqualZeroDay: {}, // 大於等於0天的coupon
       invalidCoupon: [], // 過期失效的coupon
-      currentStudent: {}, // 當前使用的學生
-      couponsCount: 0, // coupon 數量
       enterYear: 0 // 年級
     }
   },
@@ -166,11 +164,6 @@ export default {
 
     if (filterCoupons.length > 0) {
       this.coupons = filterCoupons[0].coupons
-    }
-
-    // 沒有if判斷 console會報錯
-    if (typeof this.coupons === 'object') {
-      this.couponsCount = Object.keys(this.coupons).length
     }
     // 撈學生年級
     const student = await this.searchStudentWithStudentCard(currentStudentCard)
@@ -224,10 +217,6 @@ export default {
 </script>
 
 <style lang="less" scoped>
-.coupon_page {
-
-}
-
 // 標題
 .account_title {
   position: relative;
@@ -544,17 +533,6 @@ export default {
     position: relative;
   }
 
-  .coupon-card-in::after {
-    // border: 1px #333 solid;
-    // content: "";
-    // width: 100%;
-    // height: 80px;
-    // position: absolute;
-    // top: 0;
-    // right: 0;
-    // box-shadow: 4px 4px 2px 0px rgba(0, 0, 0, 0.1);
-  }
-
   // 左側折數
   .coupon-card-left {
     max-width: unset;
@@ -579,10 +557,6 @@ export default {
     border-right: 8px solid #fafafa;
     right: 0;
     left: unset;
-  }
-
-  // 右側內容
-  .coupon-card-right {
   }
 
   .coupon-card-right::after {

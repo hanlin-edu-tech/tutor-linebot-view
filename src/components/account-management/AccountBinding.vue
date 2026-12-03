@@ -28,12 +28,6 @@
                 <span>學號:</span>{{ student.studentCard }}
               </div>
             </div>
-            <!-- 優惠券數量 -->
-            <div class="item_count" Style="display:none;">
-              <span>
-                {{ calculateCouponsCount(student) }}
-              </span>
-            </div>
           </router-link>
         </div>
       </div>
@@ -52,12 +46,9 @@
 
 <script>
 import {mapActions, mapState} from "vuex"
-import couponService from "@/service/coupon-service"
 
 export default {
   name: "AccountBinding",
-  mixins: [couponService],
-
   data() {
     return {
       lineUserId: this.$route.params.specificLineUser
@@ -67,10 +58,6 @@ export default {
   methods: {
     resetToCoupons() {
       this.$emit('reset-to-coupons')
-    },
-
-    calculateCouponsCount(student) {
-      return student.coupons.filter(coupon => !this.isDeadLine(coupon.date.disable)).length
     },
 
     goToLineBindingPage() {
@@ -96,11 +83,6 @@ export default {
 </script>
 
 <style lang="less" scoped>
-/* 帳號管理頁面 */
-.account_page {
-
-}
-
 /* 標題區 */
 .account_title {
   position: relative;
@@ -166,19 +148,12 @@ export default {
 
       .content_item {
         font-weight: bold;
-
-        span {
-
-        }
       }
 
       // 帳號樣式
       .content_item:first-of-type {
         font-size: 16px;
         color: #0D6CBE;
-
-        span {
-        }
       }
 
       // 學號,手機樣式
@@ -186,39 +161,10 @@ export default {
         font-size: 12px;
         font-weight: 500;
         color: #A8A8A8;
-
-        span {
-        }
       }
 
       @media (max-width: 425px) {
         margin-top: 12px;
-      }
-    }
-
-    // 優惠數量
-    .item_count {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 28px;
-      height: 28px;
-      background-color: #fd9841;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      span {
-        color: #fff;
-        font-weight: bold;
-      }
-
-      @media (max-width: 425px) {
-        right: calc(50% - 24px);
-        top: calc(60px - 8px);
-        transform: translateX(50%);
       }
     }
 
@@ -246,9 +192,6 @@ export default {
 
   .btn_style {
     width: 148px;
-  }
-
-  .next {
   }
 }
 

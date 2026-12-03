@@ -121,9 +121,6 @@ export default {
 // 個人資料頁面
 .persnal_page{
   width: 100%;
-  .persnal_page_in{
-
-  }
 }
 // 個人形象區
 .personal_visual{

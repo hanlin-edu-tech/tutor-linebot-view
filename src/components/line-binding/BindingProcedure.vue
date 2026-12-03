@@ -8,10 +8,8 @@
 
     <div class="input-area">
       <p style="margin-bottom: 0px;">
-        <LineBindingInput @given-student-card="givenStudentCard"
-                          @given-mobile="givenMobile"
+        <LineBindingInput @given-mobile="givenMobile"
                           @given-email="givenEmail"
-                          @check-student-card-behavior="checkStudentCardBehavior"
                           @check-mobile-behavior="checkMobileBehavior"
                           @check-email-behavior="checkEmailBehavior"></LineBindingInput>
       </p>
@@ -25,11 +23,6 @@
                      :value="student.studentCard"
                      :label="student.email"></mu-option>
         </mu-select>
-      </div>
-
-      <!--學號錯誤顯示-->
-      <div class="error-bar student-id" v-if="studentCardErrorMsg">
-        <span> *{{ studentCardErrorMsg }}</span>
       </div>
 
       <!--手機錯誤顯示-->
@@ -74,47 +67,14 @@ export default {
       students: [],
       selected: '',
       // 帳號不存在或重複綁定的錯誤提示
-      studentCardErrorMsg: '',
       mobileErrorMsg: '',
       emailErrorMsg: ''
     }
   },
   methods: {
-    givenStudentCard(resultObj) {
-      // 隱藏錯誤訊息
-      this.setMobileErrorMsg('')
-      this.setEmailErrorMsg('')
-      // select選單change觸發，根據原本在手機的輸入內容，若空白則清除手機輸入時的錯誤訊息
-      if (resultObj.studentCard === '') {
-
-      } else {
-        // 選擇用學號綁定 清空手機號碼
-        this.student.mobile = ''
-        // 先觸發手機查詢到多位學生後，又切回選擇學號，需把該select 移除
-        this.isQueryMultipleStudent = false
-
-        switch (resultObj.status) {
-          case 'StudentCardNotExist':
-            this.setStudentCardErrorMsg('該學號不存在')
-            break
-          case 'BoundSameStudentTwice':
-            this.setStudentCardErrorMsg('已經綁定過該學號')
-            break
-          case 'invalid':
-            this.setStudentCardErrorMsg('學號輸入錯誤')
-            break
-          case 'Pass':
-            // 符合，也要清掉原本的錯誤訊息
-            this.setStudentCardErrorMsg('')
-            this.isShowNextToConfirmBtn = true
-            this.student.studentCard = resultObj.studentCard
-        }
-      }
-    },
-
     givenMobile(resultObj) {
       // 隱藏錯誤訊息
-      this.setStudentCardErrorMsg('')
+      this.setMobileErrorMsg('')
       this.setEmailErrorMsg('')
       // select選單change觸發，根據原本在學號的輸入內容，若空白則清除學號輸入時的錯誤訊息
       if (resultObj.mobile === '') {
@@ -149,7 +109,6 @@ export default {
       // 先觸發手機查詢到多位學生後，又切回選擇學號，需把該select 移除
       this.isQueryMultipleStudent = false
       this.setMobileErrorMsg('')
-      this.setStudentCardErrorMsg('')
 
       // select選單change觸發，根據原本在手機的輸入內容，若空白則清除手機輸入時的錯誤訊息
       if (resultObj.email === '') {
@@ -200,18 +159,10 @@ export default {
       }
     },
 
-    checkStudentCardBehavior(resultObj) {
-      this.isQueryMultipleStudent = false
-      if (resultObj.status === 'Pass') {
-        this.setMobileErrorMsg('')
-        this.isShowNextToConfirmBtn = true
-      }
-    },
-
     checkMobileBehavior(resultObj) {
       this.isQueryMultipleStudent = false
       if (resultObj.status === 'Pass') {
-        this.setStudentCardErrorMsg('')
+        this.setMobileErrorMsg('')
         this.isQueryMultipleStudent = true
       }
     },
@@ -224,14 +175,7 @@ export default {
       }
     },
 
-    setStudentCardErrorMsg(text) {
-      this.mobileErrorMsg = ''
-      this.studentCardErrorMsg = text
-      this.isShowNextToConfirmBtn = false
-    },
-
     setMobileErrorMsg(text) {
-      this.studentCardErrorMsg = ''
       this.mobileErrorMsg = text
       this.isShowNextToConfirmBtn = false
     },
@@ -282,10 +226,6 @@ export default {
   position: absolute;
   bottom: 0px;
   color: #D20000;
-}
-
-.error-bar.student-id {
-  bottom: 8px;
 }
 
 .error-bar.phone {

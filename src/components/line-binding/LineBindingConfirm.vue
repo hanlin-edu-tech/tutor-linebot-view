@@ -56,7 +56,6 @@ export default {
 
   data() {
     return {
-      isBoundStudentTwice: false,
       isCompleted: false,
       isInitial: false
     }
@@ -120,9 +119,6 @@ export default {
       }
     },
 
-    queryProfiles() {
-      this.$router.push(`/profile/${this.lineUserId}`)
-    },
 
     ...mapActions('step', {
       handleNext: 'forwardStepAction',

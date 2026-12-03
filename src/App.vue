@@ -160,14 +160,6 @@
       margin-top: 36px;
       // padding-bottom: 50px;
     }
-      // 按鈕大小
-      .button-div .mu-raised-button{
-        // font-size: 16px;
-        // font-weight: 500;
-        // min-width: 124px;
-        // height: 44px;
-        // box-shadow: unset;
-      }
 
       // 共用樣式
       .btn_style{
@@ -200,10 +192,6 @@
     .mu-input{
       width: 100%;
     }
-      .mu-select {
-        // background-color: #fff;
-        // border-radius: 5px;
-      }
       .mu-input-help{
         bottom: -24px;
       }

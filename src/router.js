@@ -6,11 +6,6 @@ export default new Router({
   mode: 'hash',
   routes: [
     {
-      path: '/refresh',
-      name: 'Refresh',
-      component: () => import('@/views/Refresh.vue')
-    },
-    {
       path: '/lineBinding/:specificLineUser',
       name: 'LineBinding',
       component: () => import('@/views/LineBinding.vue')
