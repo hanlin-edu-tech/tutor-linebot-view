@@ -27,7 +27,6 @@
 import ChooseRole from '@/components/line-binding/ChooseRole'
 import BindingProcedure from "@/components/line-binding/BindingProcedure"
 import LineBindingConfirm from "@/components/line-binding/LineBindingConfirm"
-import store from '@/store/store'
 import {mapActions, mapState} from 'vuex'
 import LineBindingSuccess from "@/components/line-binding/result/LineBindingSuccess"
 import LineBindingFailure from "@/components/line-binding/result/LineBindingFailure"
@@ -91,7 +90,6 @@ export default {
     },
 
     ...mapActions('step', {
-      resetStepAction: 'resetStepAction',
       handleNext: 'forwardStepAction'
     }),
 

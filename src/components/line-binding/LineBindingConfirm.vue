@@ -56,7 +56,6 @@ export default {
 
   data() {
     return {
-      isBoundStudentTwice: false,
       isCompleted: false,
       isInitial: false
     }

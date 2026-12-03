@@ -154,8 +154,6 @@ export default {
       coupons: [], // 所有coupon
       greatThanEqualZeroDay: {}, // 大於等於0天的coupon
       invalidCoupon: [], // 過期失效的coupon
-      currentStudent: {}, // 當前使用的學生
-      couponsCount: 0, // coupon 數量
       enterYear: 0 // 年級
     }
   },
@@ -166,11 +164,6 @@ export default {
 
     if (filterCoupons.length > 0) {
       this.coupons = filterCoupons[0].coupons
-    }
-
-    // 沒有if判斷 console會報錯
-    if (typeof this.coupons === 'object') {
-      this.couponsCount = Object.keys(this.coupons).length
     }
     // 撈學生年級
     const student = await this.searchStudentWithStudentCard(currentStudentCard)

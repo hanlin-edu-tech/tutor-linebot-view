@@ -50,8 +50,7 @@ export default {
     },
 
     ...mapActions('step', {
-      handleNext: 'forwardStepAction',
-      resetStepAction: 'resetStepAction'
+      handleNext: 'forwardStepAction'
     })
 
   },

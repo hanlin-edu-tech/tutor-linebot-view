@@ -104,7 +104,6 @@ export default {
   data() {
     return {
       isCopyToClipboard: false,
-      imgHeight: 0,
       host: window.location.host
     };
   },

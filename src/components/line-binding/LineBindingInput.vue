@@ -33,7 +33,6 @@
 </template>
 
 <script>
-import {mapState} from "vuex"
 import studentService from "@/service/student-service"
 
 export default {
@@ -43,10 +42,6 @@ export default {
   data() {
     return {
       choice: 'email',
-      options: {
-        email: '會員帳號',
-        mobile: '手機號碼'
-      },
       mobile: '',
       email: '',
       mobileResultObj: {
@@ -126,10 +121,6 @@ export default {
         this.$emit('check-email-behavior', this.emailResultObj)
       }
     }
-  },
-
-  computed: {
-    ...mapState('binding', ['student'])
   }
 }
 </script>
@@ -164,35 +155,12 @@ export default {
     border: unset;
   }
 
-  .mu-select {
-    background-color: #fff;
-    border-radius: 5px;
-  }
-
-  .mu-select-input {
-    padding: 0px 8px;
-    font-size: 16px;
-    color: #01579b;
-  }
-
-  .mu-select-action {
-    color: #01579b !important;
-  }
-
   .mu-input-line {
     display: none;
   }
 
   .mu-input-focus-line.focus {
     display: none;
-  }
-
-  .choice-account {
-    position: relative;
-    top: -20px;
-    font-size: 12px;
-    color: #bdbdbd;
-    text-decoration: underline;
   }
 
   .mu-input {
@@ -278,37 +246,12 @@ input::placeholder {
   overflow: hidden;
 }
 
-// 輪播點-位置
-.mu-carousel-indicators {
-  width: unset;
-  height: unset;
-  margin: 0;
-  position: absolute;
-  left: 50%;
-  right: unset;
-  top: unset;
-  bottom: calc(8px + 56px);
-  display: flex;
-  justify-content: center;
-  transform: translateX(-50%)
-}
-
 // 輪播點-大小
 .mu-icon-button {
   width: 10px;
   height: 10px;
   padding: 0px;
   margin: 0px 10px;
-}
-
-// 輪播點-顏色
-.mu-button-wrapper .mu-carousel-indicator-icon {
-  background-color: #DBDBDB;
-}
-
-// 輪播點-顏色active
-.mu-carousel-indicator-button__active .mu-carousel-indicator-icon {
-  background-color: #FD9841;
 }
 
 // 大尺寸輪播圖樣式(附加.big-carousel)
