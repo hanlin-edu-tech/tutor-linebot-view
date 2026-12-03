@@ -62,7 +62,6 @@ export default {
       if(result) {
         const student = await this.getStudentWithEmail()
         if(student){
-          this.emailResultObj.student = student
           this.emailResultObj.studentCard = student.studentCard
           this.emailResultObj.status = 'Pass'
           this.emailResultObj.email = this.email
@@ -133,26 +132,11 @@ export default {
     padding: 20px 20px;
   }
 
-  .mu-input-label {
-    // font-size: 24px;
-    font-size: 1.25rem;
-    font-weight: 500;
-    color: #A8A8A8;
-  }
-
   .mu-input {
     padding: 2px 0px;
     min-height: unset;
     border-bottom: 1px #DBDBDB solid;
     margin-bottom: 12px;
-  }
-
-  .mu-input.has-label {
-    padding: 36px 0px 12px;
-  }
-
-  .mu-input.full-width.has-label {
-    border: unset;
   }
 
   .mu-input-line {
@@ -201,9 +185,6 @@ export default {
   border-radius: 5px;
 }
 
-.mu-option {
-}
-
 .mu-item-title {
   font-size: 16px !important;
 }
@@ -232,10 +213,6 @@ input::placeholder {
   transform: scale(0.8);
   transform-origin: center left;
   color: #DBDBDB;
-}
-
-.mu-input__focus {
-  // color: #fafafa;
 }
 
 //輪播區塊

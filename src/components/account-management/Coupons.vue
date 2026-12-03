@@ -217,10 +217,6 @@ export default {
 </script>
 
 <style lang="less" scoped>
-.coupon_page {
-
-}
-
 // 標題
 .account_title {
   position: relative;
@@ -537,17 +533,6 @@ export default {
     position: relative;
   }
 
-  .coupon-card-in::after {
-    // border: 1px #333 solid;
-    // content: "";
-    // width: 100%;
-    // height: 80px;
-    // position: absolute;
-    // top: 0;
-    // right: 0;
-    // box-shadow: 4px 4px 2px 0px rgba(0, 0, 0, 0.1);
-  }
-
   // 左側折數
   .coupon-card-left {
     max-width: unset;
@@ -572,10 +557,6 @@ export default {
     border-right: 8px solid #fafafa;
     right: 0;
     left: unset;
-  }
-
-  // 右側內容
-  .coupon-card-right {
   }
 
   .coupon-card-right::after {

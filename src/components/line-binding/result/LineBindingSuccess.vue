@@ -207,9 +207,6 @@ body{
     }
   }
 
-  .coupon_in{
-    // margin: 0px 0px 20px;
-  }
   .coupon_in:last-of-type{
     margin-top: 36px;
   }
@@ -432,16 +429,6 @@ body{
       flex-direction:column;
       position: relative;
     }
-    .coupon-card-in::after{
-      // border: 1px #333 solid;
-      // content: "";
-      // width: 100%;
-      // height: 80px;
-      // position: absolute;
-      // top: 0;
-      // right: 0;
-      // box-shadow: 4px 4px 2px 0px rgba(0, 0, 0, 0.1);
-    }
       // 左側折數
       .coupon-card-left{
         max-width: unset;
@@ -463,9 +450,6 @@ body{
         border-right: 8px solid #fafafa;
         right: 0;
         left: unset;
-      }
-      // 右側內容
-      .coupon-card-right{
       }
         .coupon-card-right::after{
           // content: unset;

@@ -83,11 +83,6 @@ export default {
 </script>
 
 <style lang="less" scoped>
-/* 帳號管理頁面 */
-.account_page {
-
-}
-
 /* 標題區 */
 .account_title {
   position: relative;
@@ -153,19 +148,12 @@ export default {
 
       .content_item {
         font-weight: bold;
-
-        span {
-
-        }
       }
 
       // 帳號樣式
       .content_item:first-of-type {
         font-size: 16px;
         color: #0D6CBE;
-
-        span {
-        }
       }
 
       // 學號,手機樣式
@@ -173,9 +161,6 @@ export default {
         font-size: 12px;
         font-weight: 500;
         color: #A8A8A8;
-
-        span {
-        }
       }
 
       @media (max-width: 425px) {
@@ -207,9 +192,6 @@ export default {
 
   .btn_style {
     width: 148px;
-  }
-
-  .next {
   }
 }
 

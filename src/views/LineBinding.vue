@@ -112,9 +112,6 @@ export default {
   color: orange;
 }
 
-.mu-step-connector-line {
-}
-
 div[class~="connector-line"] + div > span[class="mu-step-connector-line"] {
   border-top-width: 3px;
   border-color: orange;
@@ -134,9 +131,6 @@ div[class~="connector-line"] + div > span[class="mu-step-connector-line"] {
   .mu-step-label{
     height: unset;
     padding: unset;
-  }
-  .mu-step-label.active{
-
   }
     .mu-step-label-icon-container{
       margin: 0;

@@ -234,9 +234,6 @@ export default {
   border-radius: 50px;
   opacity: 0.8;
 }
-// 沒有navbar
-.notice-ui.noNavbar { 
-}
 
 span.notice {
   display: block;

@@ -5,7 +5,7 @@ axios.defaults.baseURL = ''
 axios.interceptors.response.use(response => response, Promise.reject)
 
 export default {
-  install: (Vue, Option) => {
+  install: (Vue) => {
     Vue.prototype.$axios = axios
   }
 }
