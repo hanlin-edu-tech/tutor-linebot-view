@@ -7,57 +7,59 @@
         <h1> 優惠券專區 </h1>
       </div>
 
-      <!-- 頁籤 -->
-      <div class="coupon_status">
-        <mu-button @click="select = 'available'"
-                   :class="{selected: select === 'available'}"
-                   round>可使用
-        </mu-button>
-
-        <mu-button @click="select = 'invalid'"
-                   :class="{selected: select === 'invalid'}"
-                   round>已失效
-        </mu-button>
+      <!-- 取券失敗（後端 400／503）：顯示錯誤，不當成沒有券 -->
+      <div class="no-coupon coupon-error" v-if="couponError">
+        {{ couponError }}
       </div>
 
-      <!-- 可使用coupon -->
-      <div v-if="select === 'available'">
+      <template v-else>
+        <!-- 頁籤（依引擎狀態分組） -->
+        <div class="coupon_status">
+          <mu-button v-for="tab in tabs" :key="tab.key"
+                     @click="select = tab.key"
+                     :class="{selected: select === tab.key}"
+                     round>{{ tab.label }}
+          </mu-button>
+        </div>
+
         <!-- 優惠券清單 -->
-        <div v-if="greatThanEqualZeroDay.length > 0">
+        <div v-if="currentCoupons.length > 0">
           <div class="coupon-list">
-            <div v-for="coupon in greatThanEqualZeroDay" :key="coupon['_id']">
+            <div v-for="coupon in currentCoupons" :key="coupon.couponId">
+              <!-- 只有 USABLE 可點進詳情；其餘（尚未開始、已使用、已過期、已失效）灰階並蓋上引擎的狀態字 -->
               <div class="coupon-card"
-                   @click="passIdToCouponDetail(coupon['_id'])">
+                   :class="{disable: coupon.status !== 'USABLE'}"
+                   :data-status="coupon.statusText || ''"
+                   @click="coupon.status === 'USABLE' && passIdToCouponDetail(coupon.couponId)">
                 <div class="coupon-card-in">
-                  <!-- 左側折數 -->
+                  <!-- 左側優惠內容 -->
                   <div class="coupon-card-left">
                     <div class="coupon-discount-block">
                       <div class="coupon-discount-block-in">
-                        <mu-paper class="coupon-discount" v-html="formatDiscount(coupon.discount)"></mu-paper>
+                        <mu-paper class="coupon-discount">{{ coupon.benefitText }}</mu-paper>
                       </div>
                     </div>
                   </div>
-                  <!-- 右側折數 -->
+                  <!-- 右側內容 -->
                   <div class="coupon-card-right">
-                    <div class="coupon-card-block" :class="{'close-deadline': coupon.diffDay <= 10}">
+                    <div class="coupon-card-block" :class="{'close-deadline': coupon.status === 'USABLE' && coupon.expiringSoon}">
                       <mu-paper>
                         <!-- 優惠標題 -->
                         <div class="coupon_tit">
                           <p> {{ coupon.name }} </p>
-                          <!-- 日期 -->
-                          <div class="coupon_date">
-                            <p>日期:</p>{{ formatDate(coupon.date.enable) }}
-                            <p>~</p>{{ formatDate(coupon.date.disable) }}
-                          </div>
+                          <!-- 已失效的券效期未必已過，不顯示效期；說明改放在卡片下方（不在灰色遮罩內） -->
+                          <div class="coupon_date" v-if="!coupon.statusNote">有效期限：{{ coupon.validUntilText || '無期限' }}</div>
+                          <div class="coupon_date" v-if="coupon.thresholdText">使用門檻：{{ coupon.thresholdText }}</div>
                         </div>
-                        <!-- 折扣碼區塊 -->
+                        <!-- 折扣碼區塊：引擎券多數不需要優惠碼，有碼才顯示 -->
                         <div class="coupon_code">
-                          優惠折扣碼
+                          <template v-if="coupon.code">優惠折扣碼</template>
                           <div class="coupon-code-in">
-                            <div class="code">
+                            <div class="code" v-if="coupon.code">
                               {{ coupon.code }}
                             </div>
-                            <mu-button class="btn" color="orange">查看詳情</mu-button>
+                            <div class="code-placeholder" v-else></div>
+                            <mu-button class="btn" color="orange" v-if="coupon.status === 'USABLE'">查看詳情</mu-button>
                           </div>
                         </div>
                       </mu-paper>
@@ -65,84 +67,39 @@
                   </div>
                 </div>
               </div>
+              <!-- 引擎的失效說明放在卡片外，避免被遮罩蓋住而看不清楚 -->
+              <p class="coupon-status-note" v-if="coupon.statusNote">{{ coupon.statusNote }}</p>
             </div>
           </div>
         </div>
         <div class="no-coupon" v-else>
           目前無優惠券
         </div>
-      </div>
-
-      <!-- 不可使用coupon -->
-      <div v-else-if="select === 'invalid'">
-        <!-- 優惠券清單 -->
-        <div v-if="invalidCoupon.length > 0">
-          <div class="coupon-list">
-            <div v-for="coupon in invalidCoupon" :key="coupon['_id']">
-              <div class="coupon-card disable"
-                   @click="passIdToCouponDetail(coupon['_id'])">
-                <div class="coupon-card-in">
-                  <!-- 左側折數 -->
-                  <div class="coupon-card-left">
-                    <div class="coupon-discount-block">
-                      <div class="coupon-discount-block-in">
-                        <mu-paper class="coupon-discount" v-html="formatDiscount(coupon.discount)"></mu-paper>
-                      </div>
-                    </div>
-                  </div>
-                  <!-- 右側折數 -->
-                  <div class="coupon-card-right">
-                    <div class="coupon-card-block">
-                      <mu-paper>
-                        <!-- 優惠標題 -->
-                        <div class="coupon_tit">
-                          <p> {{ coupon.name }} </p>
-                          <!-- 日期 -->
-                          <div class="coupon_date">
-                            <p>日期:</p>{{ formatDate(coupon.date.enable) }}
-                            <p>~</p>{{ formatDate(coupon.date.disable) }}
-                          </div>
-                        </div>
-                        <!-- 折扣碼區塊 -->
-                        <div class="coupon_code">
-                          優惠折扣碼
-                          <div class="coupon-code-in">
-                            <div class="code">
-                              {{ coupon.code }}
-                            </div>
-                            <mu-button class="btn" color="orange">查看詳情</mu-button>
-                          </div>
-                        </div>
-                      </mu-paper>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="no-coupon" v-else>
-          目前無優惠券
-        </div>
-      </div>
+      </template>
     </div>
     <CouponDetail v-if="isClickCouponDetail"
                   @go-back="isClickCouponDetail = false"
-                  :coupon="clickedCoupon"
-                  :student-enter-year="enterYear">
+                  :coupon="clickedCoupon">
     </CouponDetail>
   </div>
 </template>
 
 <script>
+/*
+ * 程式目標與流程說明
+ * ==================
+ * LINE 優惠券專區：顯示目前選定學生（路由 studentCard）的引擎券。
+ * 券由 Profile 進頁時逐位學生呼叫 /shop/coupon/list?studentCard= 取回並掛在 students[i].coupons（取券失敗則 students[i].couponError 有訊息）。
+ * 頁籤依引擎 status 分組（coupon-service.js groupWalletCoupons）：可使用／已使用／已失效；
+ * 卡片文字（優惠內容、效期、門檻、狀態、說明）全用引擎產生的字串，前端不計算折扣與日期。
+ */
 import CouponDetail from "@/components/coupon/CouponDetail"
 import couponService from "@/service/coupon-service"
-import studentService from "@/service/student-service"
 import {mapState} from "vuex";
 
 export default {
   name: "Coupons",
-  mixins: [couponService, studentService],
+  mixins: [couponService],
   components: {CouponDetail},
 
   data() {
@@ -151,40 +108,26 @@ export default {
       isClickCouponDetail: false,
       isInitial: false,
       clickedCoupon: {}, // 點擊該coupon 查看詳細資訊
-      coupons: [], // 所有coupon
-      greatThanEqualZeroDay: {}, // 大於等於0天的coupon
-      invalidCoupon: [], // 過期失效的coupon
-      enterYear: 0 // 年級
+      coupons: [], // 目前學生的所有coupon
+      couponError: '', // 取券失敗訊息
+      groups: {available: [], used: [], invalid: []},
+      tabs: [
+        {key: 'available', label: '可使用'},
+        {key: 'used', label: '已使用'},
+        {key: 'invalid', label: '已失效'}
+      ]
     }
   },
 
-  async created() {
+  created() {
     const currentStudentCard = this.getCurrentStudentCard
     const filterCoupons = this.students.filter(student => student.studentCard === currentStudentCard)
 
     if (filterCoupons.length > 0) {
-      this.coupons = filterCoupons[0].coupons
+      this.coupons = filterCoupons[0].coupons || []
+      this.couponError = filterCoupons[0].couponError || ''
     }
-    // 撈學生年級
-    const student = await this.searchStudentWithStudentCard(currentStudentCard)
-    this.enterYear = student.enterYear
-
-    const greatThanEqualZeroDayArray = []
-    // 先分兩類 有效跟過期
-    for (let coupon of this.coupons) {
-      const isGreatThanEqualZeroDay = !this.isDeadLine(coupon.date.disable)
-      const hasTimes = coupon.times > 0
-      // 使用次數大於0 以及 大於0天的情況放在該array
-      if (isGreatThanEqualZeroDay && hasTimes) {
-        coupon.diffDay = this.computeRemainingDate(coupon.date.disable)
-        greatThanEqualZeroDayArray.push(coupon)
-      } else { //剩餘放在已失效 包括 使用完 次數為0
-        this.invalidCoupon.push(coupon)
-      }
-    }
-    this.greatThanEqualZeroDay = greatThanEqualZeroDayArray.sort((couponA, couponB) => {
-      return this.computeRemainingDate(couponA.date.disable) - this.computeRemainingDate(couponB.date.disable)
-    })
+    this.groups = this.groupWalletCoupons(this.coupons)
 
     this.isInitial = true
   },
@@ -192,13 +135,15 @@ export default {
   methods: {
     passIdToCouponDetail(id) {
       this.isClickCouponDetail = true
-      const clickedCoupon = this.coupons.find(coupon => coupon._id === id)
-      this.clickedCoupon = clickedCoupon
+      this.clickedCoupon = this.coupons.find(coupon => coupon.couponId === id)
     }
 
   },
 
   computed: {
+    currentCoupons() {
+      return this.groups[this.select] || []
+    },
     checkSelectedStatus() {
       const currentStudentCard = this.getCurrentStudentCard
       const filterCoupons = this.students.filter(student => student.studentCard === currentStudentCard)
@@ -215,7 +160,6 @@ export default {
   }
 }
 </script>
-
 <style lang="less" scoped>
 // 標題
 .account_title {
@@ -275,10 +219,11 @@ export default {
 }
 
 .coupon-card.disable::before {
-  content: "已失效";
+  // 狀態字由引擎提供（statusText：尚未開始／已使用／已過期／已失效）
+  content: attr(data-status);
   position: absolute;
   color: #fff;
-  font-size: 3rem;
+  font-size: 2.25rem;
   font-weight: bold;
   text-shadow: 0 0 10px #00000050;
   top: 50%;
@@ -364,7 +309,11 @@ export default {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  font-size: 2.5rem;
+  // 引擎的優惠內容是一句話（如「折 100 元」「打 9 折」），字級縮小、可換行
+  font-size: 1.25rem;
+  line-height: 1.4;
+  text-align: center;
+  padding: 12px 8px;
   font-weight: bold;
   color: #fff;
   width: 150px;
@@ -415,7 +364,7 @@ export default {
   position: absolute;
   top: -4px;
   right: 20px;
-  content: "即將失效";
+  content: "即將到期";
   width: 84px;
   height: 28px;
   background-color: #D20000;
@@ -504,12 +453,28 @@ export default {
   background-color: #F5F5F5;
 }
 
+.coupon-code-in .code-placeholder {
+  flex: 1;
+}
+
 .coupon-code-in .btn {
   width: 52px;
   height: 32px;
   margin-left: 8px;
   box-shadow: unset;
   border-radius: unset;
+}
+
+// 失效說明（卡片下方，不受遮罩影響）
+.coupon-status-note {
+  margin: -2px 0 12px;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #555;
+  background-color: #F5F5F5;
+  border-left: 3px solid #A8A8A8;
+  text-align: left;
 }
 
 // 沒有優惠券
@@ -526,6 +491,11 @@ export default {
 
   .coupon-card {
     margin: 32px 0px;
+  }
+
+  // 卡片上下間距 32px，說明貼回上一張卡片下緣
+  .coupon-status-note {
+    margin: -24px 0 32px;
   }
 
   .coupon-card-in {

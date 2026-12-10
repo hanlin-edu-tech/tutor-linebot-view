@@ -47,6 +47,7 @@ export default {
   name: 'Profile',
   mixins: [couponService],
   components: {Coupons, AccountBinding, PersonalProfile},
+  // 優惠券：Profile 進頁時對每位綁定學生呼叫 /shop/coupon/list?studentCard=（coupon-service.js），掛在 students[i].coupons／couponError
 
   data() {
     return {
@@ -65,11 +66,12 @@ export default {
       let currentStudentExists = false
 
 
-      for (let i = 0; i < this.students.length; i++) {
-        const studentCard = this.students[i].studentCard
-        const coupons = await this.searchCouponListWithStudentCard(studentCard)
-        await this.$set(this.students[i], 'coupons', coupons)
-      }
+      // 每位綁定學生各取一次券（平行）；取券失敗時記錯誤訊息，優惠券頁顯示錯誤而非「沒有券」
+      const results = await Promise.all(this.students.map(student => this.searchCouponListWithStudentCard(student.studentCard)))
+      results.forEach((result, i) => {
+        this.$set(this.students[i], 'coupons', result.ok ? result.coupons : [])
+        this.$set(this.students[i], 'couponError', result.ok ? '' : result.message)
+      })
 
       if (this.students.length > 0) {
         // 按照 createTime 排序，確保取的是一開始綁定的身份

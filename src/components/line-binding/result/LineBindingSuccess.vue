@@ -1,6 +1,6 @@
 <template>
   <div class="success-page" v-if="isInitial">
-    <article id="line-binding-success" v-if="!isClickCouponDetail">
+    <article id="line-binding-success">
       <mu-row>
         <mu-col span="11">
           <div class="app-center result result-success">
@@ -17,79 +17,34 @@
           <br/>
         </mu-col>
       </mu-row>
-      <mu-row v-if="coupons.length > 0">
+      <!-- 這次新發出 LINE 好友券（X-Coupon-Claim: issued） -->
+      <mu-row v-if="claimStatus === 'issued'">
         <mu-col span="12" class="coupon">
           <div class="coupon_in">
-            <!-- 小標題 -->
-            <span>您已獲得{{ coupons.length }}張綁定優惠券：</span>
-            <!-- 優惠券清單 -->
-            <div class="coupon-list">
-              <div class="app-center" v-for="coupon in coupons" :key="coupon['_id']">
-                <!-- 優惠券 -->
-                <div class="coupon-card" @click="passIdToCouponDetail(coupon['_id'])">
-                  <div class="coupon-card-in">
-                    <!-- 左側折數 -->
-                    <div class="coupon-card-left">
-                      <div class="coupon-discount-block">
-                        <div class="coupon-discount-block-in">
-                          <mu-paper class="coupon-discount" v-html="formatDiscount(coupon.discount)"></mu-paper>
-                        </div>
-                      </div>
-                    </div>
-                    <!-- 右側內容 -->
-                    <div class="coupon-card-right">
-                      <div class="coupon-card-block">
-                        <mu-paper>
-                          <!-- 優惠標題 -->
-                          <div class="coupon_tit">
-                            <p> {{ coupon.name }} </p>
-                            <!-- 日期 -->
-                            <div class="coupon_date">
-                              <p>日期:</p>{{ formatDate(coupon.date.enable) }}
-                              <p>~</p>{{ formatDate(coupon.date.disable) }}
-                            </div>
-                          </div>
-                          <!-- 折扣碼區塊 -->
-                          <div class="coupon_code">
-                            優惠折扣碼
-                            <div class="coupon-code-in">
-                              <div class="code">
-                                {{ coupon.code }}
-                              </div>
-                              <mu-button class="btn" color="orange">查看詳情</mu-button>
-                            </div>
-                          </div>
-                        </mu-paper>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <span>您已獲得綁定優惠券，請點「查看帳號」後到「優惠券」查看。</span>
           </div>
-          <div class="coupon_in">
+          <div class="coupon_in" v-if="courseImages.length > 0">
             <span>熱門活動：</span>
             <!-- 輪播樣式 -->
             <mu-carousel class="big-carousel" hide-indicators interval="9999999">
-              <mu-carousel-item v-for="image in courseImages">
+              <mu-carousel-item v-for="(image, index) in courseImages" :key="index">
                 <img :src="image.imgUrl" @click="goPage(image.href)">
               </mu-carousel-item>
             </mu-carousel>
           </div>
         </mu-col>
       </mu-row>
-      <mu-row class="no-coupon" v-else>
-        <h1> 目前沒有優惠券 </h1>
+      <!-- 引擎暫時無法發券、稍後自動補發（X-Coupon-Claim: pending）；文案與 platform-wc LINE 綁定彈窗相同 -->
+      <mu-row v-else-if="claimStatus === 'pending'">
+        <mu-col span="12" class="coupon">
+          <div class="coupon_in claim-pending-note">
+            <span>LINE 好友優惠券稍後會自動發放到『我的優惠券』，如未收到請聯繫導師。</span>
+          </div>
+        </mu-col>
       </mu-row>
     </article>
 
-    <CouponDetail v-if="isClickCouponDetail"
-                  @go-back="isClickCouponDetail = false"
-                  :coupon="clickedCoupon"
-                  :student-enter-year="enterYear">
-    </CouponDetail>
-
-    <div class="app-center button-div" v-if="!isClickCouponDetail">
+    <div class="app-center button-div">
       <mu-button @click="queryProfiles" class="btn-primary btn_style next">查看帳號</mu-button>
     </div>
   </div>
@@ -97,57 +52,46 @@
 </template>
 
 <script>
+/*
+ * 程式目標與流程說明
+ * ==================
+ * LINE 綁定成功頁。
+ * 進頁呼叫 shop-bg `/shop/coupon/list?studentCard=…&from=line@`（coupon-service.js claimLineFriendCoupon）觸發 LINE 好友券發放，
+ * 依回應標頭 X-Coupon-Claim 顯示提示：
+ *   issued  → 「您已獲得綁定優惠券」＋熱門活動輪播
+ *   pending → 引擎暫時無法發券、稍後自動補發的說明（與 platform-wc LINE 綁定彈窗同一句）
+ *   其他    → 不多顯示（已領過、不符資格、呼叫失敗）
+ * 回應內容（券清單）在這頁不使用：券在「查看帳號」→「優惠券」看。
+ */
 import {mapState} from 'vuex'
-import CouponDetail from "@/components/coupon/CouponDetail"
-import studentService from "@/service/student-service"
 import couponService from "@/service/coupon-service"
 import utilService from "@/service/util-service"
 
 export default {
   name: 'LineBindingSuccess',
-  mixins: [studentService, couponService, utilService],
+  mixins: [couponService, utilService],
 
   data() {
     return {
       lineUserId: this.$route.params['specificLineUser'],
-      coupons: [],
-      couponCount: 0,
-      isClickCouponDetail: false,
+      claimStatus: null, // 'issued'｜'pending'｜null
       courseImages: [],
-      clickedCoupon: {},
-      enterYear: 0,
       isInitial: false
     }
-  },
-
-  components: {
-    CouponDetail
   },
 
   async created() {
     const studentCard = this.student.studentCard
     try {
-      // 處理優惠券
-      const result = await this.searchLineCouponListWithStudentCard(studentCard)
-      const coupons = result.filter(coupon => coupon.times > 0)
-      this.couponCount = Object.keys(coupons).length
+      // 觸發 LINE 好友券發放，依標頭決定提示
+      this.claimStatus = await this.claimLineFriendCoupon(studentCard)
 
-      for (let i = 0; i < this.couponCount; i++) {
-        const coupon = coupons[i]
-        if (!this.isDeadLine(coupon.date.disable) && coupon.times > 0) {
-          this.coupons.push(coupon)
+      if (this.claimStatus === 'issued') {
+        const images = await this.getPopularActivityImages()
+        for (let image of images || []) {
+          this.courseImages.push(image)
         }
       }
-
-      const images = await this.getPopularActivityImages()
-
-      for (let image of images) {
-        this.courseImages.push(image)
-      }
-
-      // 撈學生年級
-      const student = await this.searchStudentWithStudentCard(studentCard)
-      this.enterYear = student.enterYear
     } catch (error) {
       console.error(error)
     }
@@ -162,19 +106,12 @@ export default {
 
     goPage(url) {
       window.open(url, '_blank')
-    },
-
-    passIdToCouponDetail(id) {
-      this.isClickCouponDetail = true
-      const couponObj = this.coupons.find(coupon => coupon._id === id)
-      this.clickedCoupon = couponObj
     }
   },
 
   computed: mapState('binding', ['student'])
 }
 </script>
-
 <style lang="less">
 body{
   --blueColor:#0D6CBE;

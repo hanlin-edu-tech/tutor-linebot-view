@@ -5,8 +5,8 @@
       <mu-icon value="arrow_back" size="36" @click="$emit('go-back')"></mu-icon>
       <h1> {{ coupon.name }} </h1>
     </div>
-    <!-- 優惠碼 -->
-    <div class="couponarea">
+    <!-- 優惠碼：引擎券多數不需要優惠碼，有碼才顯示 -->
+    <div class="couponarea" v-if="coupon.code">
       <span> 優惠券: </span>
       <div class="coupon_code" @click="copyToClipboard">
         <p>
@@ -17,63 +17,43 @@
       </div>
     </div>
 
-    <!-- 資訊欄 -->
+    <!-- 資訊欄（全部是引擎產生的文字） -->
     <ul class="discount_detail">
-      <!-- 折扣 -->
+      <!-- 優惠內容 -->
       <li>
-        <span>折扣:</span>
-        <p v-html="formatDiscount(coupon.discount)"></p>
+        <span>優惠:</span>
+        <p>{{ coupon.benefitText }}</p>
       </li>
-      <!-- 日期 -->
+      <!-- 有效期限 -->
       <li>
-        <span>日期:</span>
-        <p>{{ formatDate(coupon.date.disable) }}</p>
+        <span>有效期限:</span>
+        <p>{{ coupon.validUntilText || '無期限' }}</p>
       </li>
       <!-- 狀態 -->
       <li>
         <span>狀態:</span>
-        <p>{{ computeRemainingDate(coupon.date.disable) > 10 ? '可使用' : '即將失效' }}</p>
+        <p>{{ statusLabel }}</p>
       </li>
-      <!-- 剩餘日期 -->
-      <li>
-        <span>剩餘日期:</span>
-        <p>{{ computeRemainingDate(coupon.date.disable) }}天</p>
+      <!-- 使用門檻 -->
+      <li v-if="coupon.thresholdText">
+        <span>使用門檻:</span>
+        <p>{{ coupon.thresholdText }}</p>
+      </li>
+      <!-- 可使用次數 -->
+      <li v-if="typeof coupon.timesLeft === 'number' && coupon.timesLeft > 1">
+        <span>可使用次數:</span>
+        <p>{{ coupon.timesLeft }} 次</p>
       </li>
       <!-- 適用產品 -->
       <li>
         <span>適用產品:</span>
       </li>
-      <div class="product-list" v-if="coupon.description.applicable">
-        <span v-html="coupon.description.applicable"></span>
+      <div class="product-list" v-if="coupon.scopeText">
+        <span>{{ coupon.scopeText }}</span>
       </div>
       <div v-else>
         <span>該優惠券無適用產品</span>
       </div>
-    </ul>
-
-    <!-- 推薦課程輪播 -->
-    <span class="carouselarea"> 推薦課程: </span>
-    <div v-if="coupon.applicableProductSets.length > 0">
-      <mu-carousel class="big-carousel" hide-indicators interval="9999999">
-        <mu-carousel-item v-for="data in coupon.applicableProductSets">
-          <img v-if="data.imageUrl" :src="data.imageUrl" @click="goCoursePage(data.id)">
-        </mu-carousel-item>
-      </mu-carousel>
-    </div>
-
-    <div class="carousel-notion" v-else>
-      該年級目前無推薦課程
-    </div>
-
-    <!-- 使用說明 -->
-    <ul class="discount_detail">
-      <li>
-        <span>使用規則:</span>
-      </li>
-      <div class="detail-rules" v-if="coupon.description.rules">
-        <p v-html="coupon.description.rules"></p>
-      </div>
-      <div v-else> 無使用規則 </div>
     </ul>
 
     <!-- 複製提示 -->
@@ -88,11 +68,16 @@
 </template>
 
 <script>
-import couponService from "@/service/coupon-service";
-
+/*
+ * 程式目標與流程說明
+ * ==================
+ * 優惠券詳情：顯示一張引擎券（/shop/coupon/list 回傳的項目，欄位同引擎 /api/coupons/wallet）。
+ * 文字（benefitText、validUntilText、thresholdText、scopeText、statusText）由引擎產生，前端照印、不計算折扣與日期。
+ * 引擎券沒有推薦課程（產品包）與使用規則資料，所以不顯示推薦課程輪播與使用規則。
+ * 只有可使用（USABLE）的券能點進來；有優惠碼時可點擊複製。
+ */
 export default {
   name: "CouponDetail",
-  mixins: [couponService],
 
   props: {
     coupon: {
@@ -103,29 +88,31 @@ export default {
 
   data() {
     return {
-      isCopyToClipboard: false,
-      host: window.location.host
+      isCopyToClipboard: false
     };
+  },
+
+  computed: {
+    // 引擎的 statusText 在 USABLE 時為 null：顯示「可使用」，即將到期（expiringSoon）顯示「即將到期」
+    statusLabel() {
+      if (this.coupon.statusText) return this.coupon.statusText
+      return this.coupon.expiringSoon ? '即將到期' : '可使用'
+    }
   },
 
   methods: {
     copyToClipboard() {
-      navigator.clipboard.writeText(this.$refs.couponCode.textContent)
+      navigator.clipboard.writeText(this.$refs.couponCode.textContent.trim())
       this.isCopyToClipboard = true
       setTimeout(function () {
         this.isCopyToClipboard = false
       }.bind(this), 1000)
-    },
-
-    goCoursePage(id) {
-      window.open(`https://${this.host}/app/online-showcase/product-info.html?id=${id}&openExternalBrowser=1`, '_blank')
     }
 
   }
 
 }
 </script>
-
 <style lang="less" scoped>
 // 優惠券內頁
 .coupon-in-page {
@@ -309,28 +296,4 @@ ul.discount_detail > li p {
     font-weight: 700;
   } 
 
-
-// 使用規則樣式
-.detail-rules{
-  margin-left: 16px;
-}
-  .detail-rules > p{
-    color: var(--deepGreyColor);
-    font-size: 16px;
-    font-weight: 700;
-    margin: 0;
-  }
-
-// 推薦課程輪播標題
-span.carouselarea {
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--deepGreyColor);
-}
-.carousel-notion{
-  font-size: 16px;
-  font-weight: 500;
-  margin: 6px 0px;
-  color: var(--deepGreyColor);
-}
 </style>
