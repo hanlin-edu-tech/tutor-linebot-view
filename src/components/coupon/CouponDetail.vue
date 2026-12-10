@@ -71,7 +71,7 @@
 /*
  * 程式目標與流程說明
  * ==================
- * 優惠券詳情：顯示一張引擎券（line-wallet 回傳的 coupons 項目，欄位同引擎 /api/coupons/wallet）。
+ * 優惠券詳情：顯示一張引擎券（/shop/coupon/list 回傳的項目，欄位同引擎 /api/coupons/wallet）。
  * 文字（benefitText、validUntilText、thresholdText、scopeText、statusText）由引擎產生，前端照印、不計算折扣與日期。
  * 引擎券沒有推薦課程（產品包）與使用規則資料，所以不顯示推薦課程輪播與使用規則。
  * 只有可使用（USABLE）的券能點進來；有優惠碼時可點擊複製。

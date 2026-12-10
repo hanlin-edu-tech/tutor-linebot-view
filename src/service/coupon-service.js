@@ -3,18 +3,18 @@
  * ==================
  * 要解決的問題（卡 1008703）：
  *   LINE 優惠券專區原本逐位學生呼叫 shop-bg `/shop/coupon/list?studentCard=`，新優惠券引擎上線後這支只回空陣列，
- *   會員一律看到「目前無優惠券」。改成一次呼叫 shop-bg `/shop/coupon/line-wallet?lineUserId=`，
- *   取回這個 LINE 帳號下每位綁定學生的引擎券（每張券的欄位與引擎 `/api/coupons/wallet` 相同）。
+ *   會員一律看到「目前無優惠券」。shop-bg 同一支 `/shop/coupon/list?studentCard=` 改回傳引擎券
+ *   （每張券的欄位與引擎 `/api/coupons/wallet` 的項目相同），前端改照引擎欄位顯示。
  *
  * 核心功能模組：
- *   1. searchLineWalletWithLineUser  一次取回 LINE 帳號下所有學生的券；失敗（400／503／網路）回錯誤訊息，不當成「沒有券」
+ *   1. searchCouponListWithStudentCard  取回一位學生的券；失敗（503／網路）回錯誤訊息，不當成「沒有券」
  *   2. claimLineFriendCoupon         綁定成功後呼叫 `/shop/coupon/list?studentCard=…&from=line@` 觸發 LINE 好友券發放，
  *                                    回傳 `X-Coupon-Claim` 標頭（issued＝這次新發出；pending＝引擎暫時無法發券，稍後自動補發）
  *   3. groupWalletCoupons            依引擎的 status 分頁籤（不在前端算日期）：
  *                                    可使用＝USABLE、NOT_STARTED（尚未開始，卡片顯示為不可點）；已使用＝USED；已失效＝EXPIRED、REVOKED
  *
  * 整體執行流程：
- *   Profile 進頁 → searchLineWalletWithLineUser → 依 studentCard 掛到各學生 → Coupons 依目前學生 groupWalletCoupons 顯示；
+ *   Profile 進頁 → 對每位綁定學生平行呼叫 searchCouponListWithStudentCard → 掛到各學生 → Coupons 依目前學生 groupWalletCoupons 顯示；
  *   LineBindingSuccess → claimLineFriendCoupon → 依標頭顯示提示。
  *   券上的文字（benefitText、thresholdText、scopeText、validUntilText、statusText、statusNote）由引擎產生，前端照印。
  */
@@ -33,20 +33,19 @@ const WALLET_TABS = {
 export default {
     methods: {
         /**
-         * 取回 LINE 帳號下所有綁定學生的券
-         * @return {{ok: true, students: Array}|{ok: false, message: string}}
+         * 取回一位學生的券（shop-bg 回引擎券陣列；查無學生回 []）
+         * @return {{ok: true, coupons: Array}|{ok: false, message: string}}
          */
-        async searchLineWalletWithLineUser(lineUserId) {
+        async searchCouponListWithStudentCard(studentCard) {
             try {
                 const response = await axios({
                     method: 'get',
-                    url: `/shop/coupon/line-wallet?lineUserId=${encodeURIComponent(lineUserId)}`
+                    url: `/shop/coupon/list?studentCard=${encodeURIComponent(studentCard)}`
                 })
-                const students = response.data && Array.isArray(response.data.students) ? response.data.students : null
-                if (!students) {
+                if (!Array.isArray(response.data)) {
                     return {ok: false, message: WALLET_ERROR_TEXT}
                 }
-                return {ok: true, students}
+                return {ok: true, coupons: response.data}
             } catch (error) {
                 console.error(error)
                 const data = error.response && error.response.data

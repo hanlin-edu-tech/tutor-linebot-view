@@ -89,7 +89,7 @@
  * 程式目標與流程說明
  * ==================
  * LINE 優惠券專區：顯示目前選定學生（路由 studentCard）的引擎券。
- * 券由 Profile 進頁時一次呼叫 line-wallet 取回並掛在 students[i].coupons（取券失敗則 students[i].couponError 有訊息）。
+ * 券由 Profile 進頁時逐位學生呼叫 /shop/coupon/list?studentCard= 取回並掛在 students[i].coupons（取券失敗則 students[i].couponError 有訊息）。
  * 頁籤依引擎 status 分組（coupon-service.js groupWalletCoupons）：可使用／已使用／已失效；
  * 卡片文字（優惠內容、效期、門檻、狀態、說明）全用引擎產生的字串，前端不計算折扣與日期。
  */

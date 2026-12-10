@@ -61,7 +61,7 @@
  *   issued  → 「您已獲得綁定優惠券」＋熱門活動輪播
  *   pending → 引擎暫時無法發券、稍後自動補發的說明（與 platform-wc LINE 綁定彈窗同一句）
  *   其他    → 不多顯示（已領過、不符資格、呼叫失敗）
- * 回應內容（券清單）不使用：新引擎上線後這支只回空陣列，券改到「查看帳號」→「優惠券」看。
+ * 回應內容（券清單）在這頁不使用：券在「查看帳號」→「優惠券」看。
  */
 import {mapState} from 'vuex'
 import couponService from "@/service/coupon-service"
