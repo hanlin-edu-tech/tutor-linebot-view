@@ -10,6 +10,7 @@
  *   1. searchCouponListWithStudentCard  取回一位學生的券；失敗（503／網路）回錯誤訊息，不當成「沒有券」
  *   2. claimLineFriendCoupon         綁定成功後呼叫 `/shop/coupon/list?studentCard=…&from=line@` 觸發 LINE 好友券發放，
  *                                    回傳 `X-Coupon-Claim` 標頭（issued＝這次新發出；pending＝引擎暫時無法發券，稍後自動補發）
+ *                                    （列券失敗回 503 時也照樣讀標頭）
  *   3. groupWalletCoupons            依引擎的 status 分頁籤（不在前端算日期）：
  *                                    可使用＝USABLE、NOT_STARTED（尚未開始，卡片顯示為不可點）；已使用＝USED；已失效＝EXPIRED、REVOKED
  *
@@ -28,6 +29,12 @@ const WALLET_TABS = {
     available: ['USABLE', 'NOT_STARTED'],
     used: ['USED'],
     invalid: ['EXPIRED', 'REVOKED']
+}
+
+// 讀 X-Coupon-Claim 標頭（axios 的標頭名稱一律小寫）；只認 issued／pending，其餘回 null
+function claimHeaderOf(response) {
+    const claim = response && response.headers && response.headers['x-coupon-claim']
+    return claim === 'issued' || claim === 'pending' ? claim : null
 }
 
 export default {
@@ -64,12 +71,11 @@ export default {
                     method: 'get',
                     url: `/shop/coupon/list?studentCard=${encodeURIComponent(studentCard)}&from=line@`
                 })
-                // axios 的標頭名稱一律小寫
-                const claim = response.headers && response.headers['x-coupon-claim']
-                return claim === 'issued' || claim === 'pending' ? claim : null
+                return claimHeaderOf(response)
             } catch (error) {
+                // 發券成功或待補發、但列券失敗時，shop-bg 回 503 仍帶 X-Coupon-Claim；照樣讀標頭，提示不漏
                 console.error(error)
-                return null
+                return claimHeaderOf(error && error.response)
             }
         },
 
