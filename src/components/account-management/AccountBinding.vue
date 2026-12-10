@@ -52,11 +52,9 @@
 
 <script>
 import {mapActions, mapState} from "vuex"
-import couponService from "@/service/coupon-service"
 
 export default {
   name: "AccountBinding",
-  mixins: [couponService],
 
   data() {
     return {
@@ -69,8 +67,9 @@ export default {
       this.$emit('reset-to-coupons')
     },
 
+    // 可使用的券數（依引擎狀態 USABLE；券為 /shop/coupon/list 回傳的引擎券，沒有 date 欄位）
     calculateCouponsCount(student) {
-      return student.coupons.filter(coupon => !this.isDeadLine(coupon.date.disable)).length
+      return (student.coupons || []).filter(coupon => coupon.status === 'USABLE').length
     },
 
     goToLineBindingPage() {
