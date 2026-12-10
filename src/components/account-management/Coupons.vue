@@ -47,9 +47,8 @@
                         <!-- 優惠標題 -->
                         <div class="coupon_tit">
                           <p> {{ coupon.name }} </p>
-                          <!-- 已失效的券效期未必已過，不顯示效期，改顯示引擎說明 -->
-                          <div class="coupon_date" v-if="coupon.statusNote">{{ coupon.statusNote }}</div>
-                          <div class="coupon_date" v-else>有效期限：{{ coupon.validUntilText || '無期限' }}</div>
+                          <!-- 已失效的券效期未必已過，不顯示效期；說明改放在卡片下方（不在灰色遮罩內） -->
+                          <div class="coupon_date" v-if="!coupon.statusNote">有效期限：{{ coupon.validUntilText || '無期限' }}</div>
                           <div class="coupon_date" v-if="coupon.thresholdText">使用門檻：{{ coupon.thresholdText }}</div>
                         </div>
                         <!-- 折扣碼區塊：引擎券多數不需要優惠碼，有碼才顯示 -->
@@ -68,6 +67,8 @@
                   </div>
                 </div>
               </div>
+              <!-- 引擎的失效說明放在卡片外，避免被遮罩蓋住而看不清楚 -->
+              <p class="coupon-status-note" v-if="coupon.statusNote">{{ coupon.statusNote }}</p>
             </div>
           </div>
         </div>
@@ -464,6 +465,18 @@ export default {
   border-radius: unset;
 }
 
+// 失效說明（卡片下方，不受遮罩影響）
+.coupon-status-note {
+  margin: -2px 0 12px;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #555;
+  background-color: #F5F5F5;
+  border-left: 3px solid #A8A8A8;
+  text-align: left;
+}
+
 // 沒有優惠券
 .no-coupon {
   color: var(--deepGreyColor);
@@ -478,6 +491,11 @@ export default {
 
   .coupon-card {
     margin: 32px 0px;
+  }
+
+  // 卡片上下間距 32px，說明貼回上一張卡片下緣
+  .coupon-status-note {
+    margin: -24px 0 32px;
   }
 
   .coupon-card-in {
