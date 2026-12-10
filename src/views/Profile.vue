@@ -47,6 +47,7 @@ export default {
   name: 'Profile',
   mixins: [couponService],
   components: {Coupons, AccountBinding, PersonalProfile},
+  // 優惠券：Profile 進頁時一次呼叫 line-wallet 取回所有綁定學生的券（coupon-service.js），掛在 students[i].coupons／couponError
 
   data() {
     return {
@@ -65,10 +66,20 @@ export default {
       let currentStudentExists = false
 
 
-      for (let i = 0; i < this.students.length; i++) {
-        const studentCard = this.students[i].studentCard
-        const coupons = await this.searchCouponListWithStudentCard(studentCard)
-        await this.$set(this.students[i], 'coupons', coupons)
+      // 一次取回這個 LINE 帳號下所有學生的券，依學號掛到各學生；取券失敗時記錯誤訊息，優惠券頁顯示錯誤而非「沒有券」
+      if (this.students.length > 0) {
+        const wallet = await this.searchLineWalletWithLineUser(this.lineUserId)
+        const walletByCard = {}
+        if (wallet.ok) {
+          wallet.students.forEach(walletStudent => {
+            walletByCard[walletStudent.studentCard] = walletStudent.coupons || []
+          })
+        }
+        for (let i = 0; i < this.students.length; i++) {
+          const studentCard = this.students[i].studentCard
+          this.$set(this.students[i], 'coupons', walletByCard[studentCard] || [])
+          this.$set(this.students[i], 'couponError', wallet.ok ? '' : wallet.message)
+        }
       }
 
       if (this.students.length > 0) {
